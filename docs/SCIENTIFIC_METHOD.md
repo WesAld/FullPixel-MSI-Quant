@@ -167,3 +167,10 @@ Direction stability requires all estimates to be strictly positive for a
 positive full estimate, strictly negative for a negative full estimate, and
 exactly zero for an exact-zero full estimate. The full-data log2 fold change
 remains the primary point estimate.
+
+
+## Analytical workflow overview
+
+![Full-pixel nearest-centroid and spatial ROI target-window summation pathways](images/MALDIPixelQuant_Workflow_Web.svg)
+
+See the [synthetic demonstration](DEMONSTRATION.md) for a reproducible example.

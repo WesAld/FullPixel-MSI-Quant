@@ -1,3 +1,11 @@
+# Changelog
+
+All notable changes to MALDIPixelQuant are documented here.
+
+## [Unreleased]
+
+- Improve repository navigation, scientific workflow artwork, citation metadata and reproducible synthetic demonstrations.
+
 ## [2.1.0] - 2026-12-10
 
 - Add the integrated four-stage Spatial ROI Quantification workflow with SSC-guided
@@ -10,14 +18,6 @@
 - Isolate optional import state so sensitivity/reference files do not invalidate
   unchanged primary assignments; preserve the registered engine bytes on checkout.
 - Retain the existing full-pixel scientific core and all prior release history.
-
-
-
-# Changelog
-
-All notable changes to MALDIPixelQuant are documented here.
-
-## [Unreleased]
 
 ## [2.0.2] - 2026-11-19
 
@@ -84,7 +84,7 @@ All notable changes to MALDIPixelQuant are documented here.
 
 - Raw, TIC/spectrum-sum, RMS, and Median GUI selection, persistence, execution,
   final workbook generation, and export were validated end to end with external
-  Positive- and Negative-mode PVL MALDI-MSI data.
+  Positive- and Negative-mode MALDI-MSI data.
 - The V2 spectrum-sum end-to-end regression was backward-compatible with V1
   within the established numerical tolerance.
 - The automated R and Python suites and frozen scientific-core integrity checks
@@ -122,7 +122,7 @@ All notable changes to MALDIPixelQuant are documented here.
 
 ### Validation
 
-- End-to-end custom strict workflows completed with external PVL positive- and
+- End-to-end custom strict workflows completed with external positive- and
   negative-mode data using 5 ppm and an absolute half-window of 0.0015 Da.
 - Request metadata and executed extraction copies confirmed the strict
   `pmin()` extraction rule.
@@ -152,10 +152,10 @@ All notable changes to MALDIPixelQuant are documented here.
 
 ### Validation
 
-- End-to-end quantify-only workflow tested with external PVL Positive-mode data.
-- End-to-end generic two-group workflow tested with external PVL Positive and
+- End-to-end quantify-only workflow tested with external Positive-mode data.
+- End-to-end generic two-group workflow tested with external Positive and
   Negative data.
-- End-to-end multi-group workflow tested with external PVL Positive-mode data.
+- End-to-end multi-group workflow tested with external Positive-mode data.
 - Workbook structure, feature retention, sample columns, comparison columns,
   MZmine scores, QC records, and Excel formula integrity reviewed.
 - Release remains classified as a Technical Validation Candidate because an

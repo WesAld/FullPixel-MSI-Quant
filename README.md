@@ -1,226 +1,104 @@
-# MALDIPixelQuant V2
+<div align="center">
 
-**Current public release: 2.1.0**<br>
+# MALDIPixelQuant
 
-MALDIPixelQuant is a local R Shiny application for pixel-level quantitative
-analysis of full-pixel MALDI mass spectrometry imaging data. An aligned MZmine
-feature list supplies feature identifiers and target m/z values; quantitative
-signals are extracted directly from the original centroided imzML/IBD spectra.
-Putative annotation metadata are integrated only after quantitative
-summarization.
+<img src="docs/images/MALDIPixelQuant_Logo.png" width="280" alt="MALDIPixelQuant logo">
 
-V2 supports Raw, TIC/spectrum-sum, RMS, and Median primary intensity strategies,
-optional matched biological-replicate jackknife analysis, validation and
-provenance records, and publication-ready Excel exports.
+*Quantitative analysis of MALDI mass spectrometry imaging data*
 
-## What MALDIPixelQuant does
+[![Latest stable release](https://img.shields.io/github/v/release/WesAld/FullPixel-MSI-Quant)](https://github.com/WesAld/FullPixel-MSI-Quant/releases/latest)
+[![CI](https://github.com/WesAld/FullPixel-MSI-Quant/actions/workflows/release-integrity.yml/badge.svg)](https://github.com/WesAld/FullPixel-MSI-Quant/actions/workflows/release-integrity.yml)
+[![MIT License](https://img.shields.io/github/license/WesAld/FullPixel-MSI-Quant)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D4)](#quick-start)
 
-MALDIPixelQuant supports three analysis designs:
+</div>
 
-| Analysis design | Supported structure | Main output |
-|---|---|---|
-| Quantify samples only | One or more independent samples | Individual sample readouts; no group comparison |
-| Compare two groups | Exactly two groups, at least two equal-count biological replicates per group | Reference-versus-comparison descriptive readouts |
-| Compare multiple groups | One reference plus at least two non-reference groups; at least two replicates per group; unequal group sizes allowed | Every non-reference group compared with the same reference |
+## Overview
 
-Positive ion mode, negative ion mode, or both modes can be registered. Project
-names, exposure labels, sample identifiers, pixel size, and coordinate counts
-are configuration-driven. The declared coordinate count is checked against the
-imzML coordinates.
+MALDIPixelQuant is a locally executed R Shiny application for reproducible full-pixel and spatial region-of-interest quantification of MALDI-MSI data.
 
-For every valid pixel and target feature, the workflow selects the nearest
-centroid inside the configured mass tolerance, applies the selected primary
-intensity strategy, summarizes full-pixel and detection readouts, aggregates
-biological replicates where applicable, and finally merges putative MZmine
-annotations without changing the quantitative values.
+- **Full-pixel quantification:** direct extraction from original centroided spectra.
+- **Spatial ROI quantification:** SSC-guided specimen delineation and regional quantification.
+- **Jackknife robustness:** matched biological replicate sensitivity analysis.
+- **Reproducible exports:** transparent quantitative workbooks and reproducible analytical records.
 
-The workflow uses no pseudocount, no imputation, no paired inference, and no
-p-values. Missing values remain missing. See
-[`docs/SCIENTIFIC_METHOD.md`](docs/SCIENTIFIC_METHOD.md).
+## Scientific workflow
 
-## Normalization strategies
+<p align="center"><img src="docs/images/MALDIPixelQuant_Workflow_Web.svg" width="640" alt="Original MSI spectra and MZmine targets enter MALDIPixelQuant. Full-pixel analysis uses nearest-centroid extraction, Raw/TIC/RMS/Median, biological replicate summaries and optional jackknife. Spatial ROI analysis uses SSC-guided regions, target-window centroid sums, Raw/full-spectrum TIC and regional means and log2 fold changes. Both produce reproducible quantitative exports."></p>
 
-| Display name | Internal value | Behavior |
-|---|---|---|
-| Raw | `raw` | Measured target intensity without per-pixel spectral normalization |
-| TIC / spectrum-sum | `spectrum_sum` | Target intensity divided by the sum of stored centroid intensities in the same pixel, scaled to 1,000,000 |
-| RMS | `rms` | Target intensity divided by the root-mean-square of positive finite stored centroid intensities, scaled to 1,000,000 |
-| Median | `median` | Target intensity divided by the median of positive finite stored centroid intensities, scaled to 1,000,000 |
+## Quick start
 
-Legacy TIC-named workbook fields remain spectrum-sum-only. Raw, RMS, and Median
-exports use method-explicit names. Spectrum-sum remains the primary manuscript
-method in the validated PVL workflow; RMS and Median are robustness/sensitivity
-methods and are not claimed to be scientifically superior.
+**Requirements:** Windows 10/11 (Windows 11 x64 is the primary tested platform), R 4.6.0 recommended, Python 3.10 or newer, and internet access to install dependencies. R and Python must be installed separately. Other operating systems are outside the current validation claim.
 
-## Optional jackknife robustness analysis
+1. [Download the stable v2.1.0 ZIP](https://github.com/WesAld/FullPixel-MSI-Quant/releases/download/v2.1.0/FullPixel-MSI-Quant-v2.1.0.zip), extract it, and open PowerShell in its root folder. Verify the archive using the checksum files on the [release page](https://github.com/WesAld/FullPixel-MSI-Quant/releases/tag/v2.1.0).
+2. Install dependencies:
 
-Eligible two-group projects with at least three explicitly matched biological
-replicate pairs can include a leave-one-pair-out jackknife. Each replicate ID is
-omitted from both conditions in turn; MSI pixels are never treated as biological
-replicates. The ordinary full-data log2 fold change remains the primary effect
-estimate. The optional `Jackknife_Log2FC` worksheet reports the leave-one-pair-out
-estimates, jackknife standard error, range, completeness, and direction stability.
+   ```powershell
+   powershell.exe -ExecutionPolicy Bypass -File .\Install-Dependencies.ps1
+   ```
 
-## Required inputs
+3. Launch the application:
 
-For each selected ion mode:
+   ```powershell
+   powershell.exe -ExecutionPolicy Bypass -File .\Launch-FullPixel-MSI-Quant.ps1
+   ```
 
-- centroided full-pixel `.imzML` and matching `.ibd` files for every sample;
-- an aligned MZmine feature table containing a feature identifier and target m/z;
-- optionally, an annotated MZmine feature table for annotation integration.
+4. Create a project and register your data, or follow the [synthetic demonstration](docs/DEMONSTRATION.md).
 
-MZmine intensity columns are not used as the source of pixel-level
-quantification. Raw scientific data are not copied into this repository.
-Projects and outputs are stored in user-selected external folders.
+The stable release is **v2.1.0**. Changes on the default branch after that tag are development/documentation changes, not replacement release assets. Scientific inputs and outputs stay in your chosen local folders.
 
-## System requirements
+## Application preview
 
-- Windows 10 or 11 (the primary tested platform is Windows 11 x64)
-- R 4.6.0 recommended for the validated environment
-- Python 3.10 or newer
-- CRAN/Bioconductor and Python dependencies installed by the supplied installer
+All examples below use **synthetic demonstration data**, not biological measurements.
 
-Other operating systems are not part of the primary validation claim.
+| Full-pixel workflow | Spatial ROI assignment |
+|---|---|
+| ![Synthetic full-pixel quantification workflow](docs/images/02_Full_Pixel_Quantification.png) | ![Synthetic SSC-guided specimen assignment](docs/images/03_Spatial_ROI_Assignment.png) |
 
-## Installation and start
+See the [complete screenshot gallery](docs/APPLICATION_GALLERY.md).
 
-Clone or download this repository, open PowerShell in the repository root, and
-run:
+## Analytical functionality
 
-```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\Install-Dependencies.ps1
-```
+| Workflow | Extraction and summary |
+|---|---|
+| Full-pixel | Select the nearest centroid within the configured mass tolerance. Summarize pixels within each sample, then biological replicates. Optional leave-one-matched-pair-out jackknife assesses effect-direction sensitivity. |
+| Spatial ROI | Sum original centroids within the fixed Â±10 ppm target window. Use SSC clusters, anchors and four-neighbour connected components to define specimens. Compute regional means and logâ‚‚FC for explicit numerator/reference comparisons. |
 
-The installer adds the required R and Python packages. It does not install R or
-Python themselves. On Windows, it discovers `Rscript.exe` from `PATH` or from
-standard system and user R installation directories.
+Full-pixel processing supports Raw, TIC/spectrum-sum, RMS and median normalization; normalized values are scaled by 1,000,000. Spatial ROI supports Raw and unscaled full-spectrum TIC, dividing once by the original full-spectrum sum. These extraction and scaling conventions are deliberately distinct.
 
-Verify the frozen scientific core:
+Regional means include valid zero-intensity pixels. Invalid observations remain distinguishable from zeros. No pseudocounts or imputation are used. MSI pixels are not independent biological replicates. All-feature ROI selection extracts registered MZmine targets; it does not detect new features, and molecular names are not required.
 
-```powershell
-Rscript .\tools\verify_scientific_core.R
-```
+Optional independent quantitative correspondence is descriptive, not statistical significance or proof of quantitative equivalence. Putative annotations are not confirmed identities. Excel exports retain calculations, feature identities and provenance; assignment CSV/JSON pairs support checksummed membership replay.
 
-Launch MALDIPixelQuant:
+## Documentation
 
-```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\Launch-FullPixel-MSI-Quant.ps1
-```
-
-Or launch directly:
-
-```powershell
-Rscript .\tools\launch_app.R
-```
-
-The application runs locally; scientific files are not uploaded to an external
-service.
-
-## Basic workflow
-
-1. Create or open a project.
-2. Choose the analysis design and ion mode.
-3. Register all imzML/IBD sample pairs.
-4. Register and map the aligned MZmine target table.
-5. Optionally register and map the annotated MZmine table.
-6. Configure mass tolerance, normalization, comparisons, and optional jackknife.
-7. Review structural, compatibility, environment, and pre-execution validation.
-8. Run the workflow and review the completed run record.
-9. Download or freeze/export the validated final workbook.
-
-See [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) for detailed instructions.
-
-## Generated outputs
-
-Depending on the analysis design and selected method, final workbooks contain:
-
-- full-pixel and detected-pixel sample readouts;
-- detection counts and fractions;
-- reference and comparison group means;
-- fold change and log2 fold change for comparison workflows;
-- method-aware all-features quantitative tables;
-- integrated putative MZmine annotations and available annotation scores;
-- QC and provenance metadata;
-- an optional `Jackknife_Log2FC` worksheet for eligible two-group projects.
-
-See [`docs/OUTPUTS.md`](docs/OUTPUTS.md) for the method-specific sheet contracts.
-
-## Repository structure
-
-```text
-app/                 Shiny entry point and static assets
-R/                   Application, workflow, validation, and presentation services
-tools/               Workers, adapters, launch, and verification utilities
-config/              Profiles, contracts, schemas, and examples
-validated-source/    Immutable scientific reference scripts and checksums
-tests/                R and Python contract/application tests
-docs/                 User, scientific, output, validation, and release documentation
-```
-
-Files under `validated-source/` must not be reformatted or edited in place. A
-scientific change requires a new scientific-core version and new validation
-evidence.
-
-## Version history
-
-- **V2 / 2.0.2** — previous public release: redesigned GUI, selectable
-  normalization, optional jackknife robustness analysis, hardened validation and
-  workflow handling, publication-ready exports, and validated result freeze/export.
-- **V1** — original public release series (`v1.0.0` through `v1.1.1`).
-
-Internal development iterations between the original release and V2 remain in
-Git history but were not separate public releases.
-
-See [`CHANGELOG.md`](CHANGELOG.md) and
-[`docs/RELEASE_NOTES_V2.0.2.md`](docs/RELEASE_NOTES_V2.0.2.md).
+- [Installation and full-pixel user guide](docs/USER_GUIDE.md)
+- [Spatial ROI quantification](docs/SPATIAL_ROI.md)
+- [Scientific methodology](docs/SCIENTIFIC_METHOD.md)
+- [Synthetic demonstration and tutorial](docs/DEMONSTRATION.md)
+- [Output interpretation](docs/OUTPUTS.md)
+- [Validation and reproducibility](docs/VALIDATION.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Application gallery](docs/APPLICATION_GALLERY.md)
 
 ## Citation
 
-Citation metadata are provided in [`CITATION.cff`](CITATION.cff). No software or
-manuscript DOI is currently declared. Cite the repository release as:
+> Alderden, W. (2026). *MALDIPixelQuant: full-pixel and spatial ROI quantification* (Version 2.1.0) [Computer software]. GitHub. https://github.com/WesAld/FullPixel-MSI-Quant/releases/tag/v2.1.0
 
-> Alderden, W. (2026). *MALDIPixelQuant* (Version 2.1.0) [Computer software].
-> GitHub. https://github.com/WesAld/FullPixel-MSI-Quant
+Machine-readable metadata are in [CITATION.cff](CITATION.cff). No software DOI or article DOI is asserted.
 
-## Contributing, support, and license
+## Version history
 
-Open a GitHub issue for reproducible bug reports, feature proposals, or
-documentation corrections. Scientific-method changes require explicit review
-and a new scientific-core version. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and
-[`SECURITY.md`](SECURITY.md).
+- **2.1.0:** integrated Spatial ROI Quantification, SSC-guided assignment, annotated/all-imported feature selection, regional results, optional quantitative correspondence, reproducible Excel exports and assignment replay.
+- **2.0.2:** dependency discovery and portable validation improvements for the full-pixel workflow.
+- **2.0.0â€“2.0.1:** selectable normalization, optional matched jackknife and redesigned application workflows.
+- **1.x:** original public full-pixel release series.
 
-MALDIPixelQuant is released under the MIT License. Copyright © 2026 Wessel
-Alderden.
+See [Changelog](CHANGELOG.md) and [v2.1.0 details](docs/RELEASE_2.1.0.md). Historical analyses retain their actual execution version; they are not retrospectively attributed to v2.1.0.
 
-## Spatial ROI Quantification (2.1.0)
+## License
 
-The four-stage **Import data → Assign regions → Quantification → Results** module
-quantifies user-defined specimens in an original spatial acquisition. Import a
-saved Cardinal/MSI.EAGLE SSC model or a complete coordinate/cluster table, select
-specimen-associated clusters, place anchors and review four-neighbour connected
-components before approving regional membership. Specimen names and comparisons
-are user-defined; sensitivity definitions remain separate and explicitly labelled.
-
-Select either all annotated features or all imported MZmine features, including
-unnamed targets. This extracts previously registered targets, **not new feature
-detection**. The spatial module sums original centroids within ±10 ppm, retains
-the original full-spectrum TIC, and divides once. RAW and TIC regional means
-include valid zero pixels. All acquired coordinates remain in the export.
-
-This spatial extraction convention is distinct from the existing full-pixel
-nearest-centroid workflow and its normalization scaling; neither is silently
-substituted for the other. Pixels are not biological replicates.
-
-An optional independent quantitative reference supports exact feature-ID/mass
-correspondence and descriptive directional agreement. No reference is required
-for regional quantification. Excel exports contain live formulas, named tables,
-regional results, calculation data, original pixel assignments and settings;
-the Correspondence worksheet is included only with a confirmed reference.
-Assignment CSVs and matching JSON sidecars allow strict, checksummed replay.
-Portable CSV text is UTF-8, including non-Latin specimen names.
-
-See [Spatial ROI user guide](docs/SPATIAL_ROI.md) and
-[2.1.0 release notes](docs/RELEASE_2.1.0.md).
+[MIT License](LICENSE). Copyright Â© 2026 Wessel Alderden. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) for support and reporting.
 
 ## Acknowledgements
 
