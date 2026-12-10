@@ -235,4 +235,3 @@ fpq_spatial_roi_server <- function(id,state=NULL,repository_root=fpq_repo_root()
  })
 
 }
-

@@ -88,4 +88,3 @@ function init(){if(!window.Shiny||!window.jQuery)return setTimeout(init,50);if(w
 init();
 
 })();
-
