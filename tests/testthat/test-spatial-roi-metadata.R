@@ -1,0 +1,58 @@
+test_that("display names and multiple specimens preserve exact scientific membership", {
+ p<-expand.grid(x=c(1:3,5:7,9:11,13,15),y=1:3)
+ p<-p[!(p$x%in%c(13,15)&p$y!=1),];p$acquisition_id<-"custom";p$z<-1
+ p$spectrum_index_0based<-seq_len(nrow(p))-1;p$spectrum_id<-paste0("s",seq_len(nrow(p)))
+ p$cluster<-ifelse(p$x==15,"3",ifelse(p$y==1,"2","1"));p$ssc_model_id<-"fixture"
+ c<-list(selected_clusters=c("1","2"),anchors=lapply(1:3,function(i)list(region=paste0("r",i),x_min=c(2,6,10)[i],x_max=c(2,6,10)[i],y_min=2,y_max=2,minimum_overlap=1)))
+ cfg<-fpq_roi_registry(list(acquisitions=list(custom=c)));res<-fpq_roi_assign(p,cfg);hash<-fpq_roi_hash(res)
+ for(i in 1:3)cfg<-fpq_roi_rename(cfg,"custom",paste0("r",i),c("Control","Treatment 1","Treatment 2")[i])
+ expect_identical(fpq_roi_hash(fpq_roi_assign(p,cfg)),hash)
+ ids<-vapply(cfg$acquisitions$custom$specimens,function(s)s$id,"")
+ cfg<-fpq_roi_rename(cfg,"custom","r1","Healthy tissue & \u03a9 <x>","Healthy","donor-1")
+ expect_identical(ids,vapply(cfg$acquisitions$custom$specimens,function(s)s$id,""))
+ expect_identical(fpq_roi_hash(fpq_roi_label_pixels(res,cfg)),hash)
+ expect_equal(as.integer(table(res$experimental_region[res$assignment_status=="assigned"])),c(9L,9L,9L))
+ expect_equal(sum(res$assignment_status=="detached_or_unassigned"),1L)
+ expect_equal(sum(res$assignment_status=="unselected_or_boundary"),1L)
+ expect_equal(length(unique(paste(res$acquisition_id,res$spectrum_index_0based))),nrow(p))
+ expect_error(fpq_roi_rename(cfg,"custom","r1","Treatment 1"),"distinct")
+ expect_error(fpq_roi_rename(cfg,"custom","r1","  "),"non-empty")
+ expect_error(fpq_roi_rename(cfg,"custom","r1",paste(rep("a",241),collapse="")),"240")
+ for(ext in c("xlsx","csv")){
+  f<-tempfile(fileext=paste0(".",ext));fpq_roi_export(f,fpq_roi_label_pixels(res,cfg),cfg,approved=TRUE)
+  v<-fpq_roi_replay(f,p,TRUE);expect_true(v$approved);expect_identical(fpq_roi_hash(v$pixels),hash)
+  expect_silent(fpq_roi_check_labels(v$pixels,v$config))
+  expect_true("Healthy tissue & \u03a9 <x>"%in%v$pixels$specimen_name)
+ }
+ c$anchors[[4]]<-c$anchors[[1]];c$anchors[[4]]$region<-"conflicting"
+ expect_equal(sum(fpq_roi_assign(p,c)$assignment_status=="ambiguous"),9L)
+})
+test_that("progress distinguishes visited, approved, invalidated and attention states", {
+ expect_equal(fpq_roi_progress()$import,"not_started")
+ expect_equal(fpq_roi_progress(TRUE,TRUE)$import,"complete")
+ expect_equal(fpq_roi_progress(TRUE,TRUE)$assign,"progress")
+ expect_equal(fpq_roi_progress(TRUE,TRUE,TRUE)$assign,"complete")
+ expect_equal(fpq_roi_progress(TRUE,TRUE,TRUE)$quant,"not_started")
+ expect_equal(fpq_roi_progress(TRUE,TRUE,FALSE,invalidated=TRUE)$results,"invalidated")
+ expect_equal(fpq_roi_progress(TRUE,TRUE,FALSE,conflict=TRUE)$assign,"attention")
+ expect_equal(fpq_roi_progress(error=TRUE)$import,"attention")
+})
+test_that("project checkpoint reuses configuration and provenance without scientific validation", {
+ root<-file.path(tempdir(),fpq_id("project"));project<-fpq_create_project(root,"prj-roi-test","ROI metadata test")
+ p<-data.frame(acquisition_id="a",spectrum_index_0based=0:1,spectrum_id=c("a","b"),x=1:2,y=1,z=1,cluster="1",ssc_model_id="fixture")
+ cfg<-fpq_roi_registry(list(acquisitions=list(a=list(selected_clusters="1",anchors=list(list(region="key",x_min=1,x_max=1,minimum_overlap=1))))))
+ p<-fpq_roi_assign(p,cfg);s<-fpq_roi_save_checkpoint(project,p,cfg,list(),TRUE,list(show_anchors_both=FALSE))
+ expect_true(file.exists(s$path));expect_identical(s$record$assignment_sha256,fpq_roi_hash(p))
+ expect_true(fpq_roi_replay(s$path,p,TRUE)$approved)
+ expect_length(fpq_read_collection(fpq_project_paths(project$root)$validations),0)
+ expect_match(paste(readLines(fpq_project_paths(project$root)$logs),collapse=""),"spatial_roi.checkpoint_saved")
+})
+
+test_that("registered pitch cannot leak across acquisitions during UI synchronization", {
+ g<-list(POS=list(pitch=12),NEG=list(pitch=15))
+ expect_equal(fpq_roi_effective_pitch(g,"NEG",12),15)
+ expect_equal(fpq_roi_effective_pitch(g,"POS",15),12)
+ expect_equal(fpq_roi_effective_pitch(g,"other",8),8)
+ expect_equal(length(unique(unname(fpq_roi_region_colors(as.character(1:24))))),24)
+ expect_equal(fpq_roi_progress(import_started=TRUE)$import,"progress")
+})

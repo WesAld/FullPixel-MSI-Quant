@@ -1,0 +1,27 @@
+test_that("two feature options preserve registered identities before filtering", {
+ f<-tempfile(fileext=".csv")
+ d<-data.frame(id=c("007","tissue-A","9"),mz=c(100,150,150),
+   preferred_annotation.compound_name=c("Candidate","","Other"),note=c("a","metadata retained","c"))
+ names(d)[3]<-"preferred_annotation:compound_name";write.csv(d,f,row.names=FALSE)
+ reg<-list(NEG=list(path=f,status="PASS",feature_count=999,mappings=list(feature_id="id",mz="mz")))
+ cat<-fpq_roi_feature_catalog(reg,"NEG");ann<-fpq_roi_select_features(cat,"annotated");all<-fpq_roi_select_features(cat,"all_imported")
+ expect_equal(nrow(cat),3L);expect_equal(nrow(ann),2L)
+ expect_identical(ann$feature_id,all$feature_id[c(1,3)])
+ expect_identical(all$original_feature_id,c("007","tissue-A","9"))
+ expect_equal(all$target_mz,c(100,150,150));expect_identical(all$ion_mode,rep("NEG",3))
+ expect_identical(all$note[2],"metadata retained")
+ expect_true(nzchar(all$display_label[2]));expect_identical(all$annotation_name[2],"")
+ expect_equal(attr(all,"selection")$selected,3L)
+ expect_length(fpq_roi_feature_options(),2L);expect_error(fpq_roi_select_features(cat,"custom"),"no custom")
+})
+test_that("annotation status can identify unnamed annotations and all mode needs no names", {
+ f<-tempfile(fileext=".csv");write.csv(data.frame(id=c("x","y"),mz=c(50,60),annotation_status=c("Annotated","Unannotated")),f,row.names=FALSE)
+ reg<-list(POS=list(path=f,status="PASS",mappings=list(feature_id="id",mz="mz")))
+ cat<-fpq_roi_feature_catalog(reg,"POS")
+ expect_equal(nrow(fpq_roi_select_features(cat,"annotated")),1L)
+ expect_true(all(cat$annotation_name==""));expect_equal(nrow(fpq_roi_select_features(cat,"all_imported")),2L)
+ f2<-tempfile(fileext=".csv");write.csv(data.frame(id=c("x","y"),mz=c(50,60)),f2,row.names=FALSE);reg$POS$path<-f2
+ cat<-fpq_roi_feature_catalog(reg,"POS");expect_equal(nrow(fpq_roi_select_features(cat,"annotated")),0L)
+ expect_equal(nrow(fpq_roi_select_features(cat,"all_imported")),2L)
+ reg$POS$sha256<-paste(rep("0",64),collapse="");expect_error(fpq_roi_feature_catalog(reg,"POS"),"changed")
+})

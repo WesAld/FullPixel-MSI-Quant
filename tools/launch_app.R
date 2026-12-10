@@ -9,7 +9,22 @@ fpq_launcher_script_path <- function() {
   stop("Set FULLPIXEL_MSI_QUANT_ROOT before sourcing tools/launch_app.R.", call. = FALSE)
 }
 
+# Shiny renderText/cat uses the process character locale. CSV portability is
+# handled independently by the explicit UTF-8 interchange layer.
+fpq_launcher_character_locale <- function() {
+  current <- Sys.getlocale("LC_CTYPE")
+  if (grepl("utf-?8|65001",current,ignore.case=TRUE)) return(invisible(current))
+  candidates <- if (.Platform$OS.type == "windows")
+    c(".UTF-8", "English_United States.utf8") else c("C.UTF-8", "en_US.UTF-8")
+  for (candidate in candidates) {
+    selected <- suppressWarnings(Sys.setlocale("LC_CTYPE",candidate))
+    if (nzchar(selected)) return(invisible(selected))
+  }
+  stop("A UTF-8 character locale is required for correct application text rendering.",call.=FALSE)
+}
+
 fpq_launch_app <- function(port = 3838L, launch_browser = interactive()) {
+  fpq_launcher_character_locale()
   script <- fpq_launcher_script_path()
   repository_root <- normalizePath(file.path(dirname(script), ".."), mustWork = TRUE)
   Sys.setenv(FULLPIXEL_MSI_QUANT_ROOT = repository_root)

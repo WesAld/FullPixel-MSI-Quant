@@ -1,0 +1,25 @@
+# Display and validation-state helpers only; no extraction, assignment or fold-change mathematics.
+fpq_roi_readable_table <- function(d) {
+ labels<-c(assignment_approved="Archived technical approval",annotation_name="Putative molecular annotation",annotation_adduct="Adduct",regional_pixels="Regional pixels (n)",invalid_pixels="Invalid pixels (n)",zero_pixels="Zero-intensity pixels (n)",window_centroid_pixels="Pixels with target-window centroid (n)",window_centroid_percent="Pixels with target-window centroid (%)",positive_pixel_mean="Mean across positive pixels",numerator_valid_pixels="Numerator valid pixels (n)",reference_valid_pixels="Reference valid pixels (n)",numerator_positive_percent="Numerator positive pixels (%)",reference_positive_percent="Reference positive pixels (%)",assignment_key="Assignment key",numerator_region_id="Numerator region ID",reference_region_id="Reference region ID",feature_id="Feature ID",display_label="Molecular annotation / label",original_feature_id="Original MZmine feature ID",target_mz="Target m/z",ion_mode="Ion mode",annotation_status="Annotation status",variant="Region definition ID",normalization="Intensity normalization",comparison_id="Comparison ID",numerator_name="Numerator specimen",reference_name="Reference specimen",numerator_mean="Numerator regional mean",reference_mean="Reference regional mean",log2FC="log\u2082FC (numerator/reference)",estimability="Estimability",independent_log2FC="Independent quantitative log\u2082FC",directional_correspondence="Directional correspondence",log2FC_difference="Spatial \u2212 quantitative log\u2082FC",specimen_name="Specimen",arithmetic_mean="Arithmetic regional mean",positive_percent="Positive pixels (%)",positive_pixels="Positive pixels (n)",valid_pixels="Valid pixels (n)",total_pixels="Regional pixels (n)",region_id="Region ID",region_role="Region role",independent_identity_match="Exact feature-ID match",descriptive_effect_class="Descriptive effect class")
+ n<-names(d);j<-match(n,names(labels));n[!is.na(j)]<-unname(labels[j[!is.na(j)]]);n[is.na(j)]<-gsub("_"," ",n[is.na(j)],fixed=TRUE);names(d)<-n;d
+}
+fpq_roi_definition_info <- function(v,acquisition) {
+ meta<-jsonlite::read_json(v$sidecar$path);c<-meta$config$acquisitions[[acquisition]]
+ p<-fpq_roi_read_table(v$csv$path);hash<-fpq_roi_hash(p)
+ if(!identical(hash,v$canonical_assignment_sha256))stop("Archived canonical assignment checksum mismatch")
+ clusters<-sort(as.character(unlist(c$selected_clusters)));assigned<-p[p$assignment_status=="assigned",,drop=FALSE];counts<-as.list(table(assigned$experimental_region))
+ approval<-setNames(vapply(meta$manifest,function(x)x$value,""),vapply(meta$manifest,function(x)x$key,""))[["approval"]]
+ label<-paste0(acquisition," \u00b7 clusters ",paste(clusters,collapse=" + ")," \u00b7 ",paste(paste(names(counts),format(unlist(counts),big.mark=",",trim=TRUE)),collapse=" / "))
+ list(id=v$id,label=label,clusters=clusters,counts=counts,archived_approval=approval,hash=hash,csv=v$csv$path,csv_sha256=v$csv$sha256,config=meta$config)
+}
+fpq_roi_correspondence_view <- function(d,threshold=log2(1.2)) {
+ finite<-d$independent_identity_match&is.finite(d$log2FC)&is.finite(d$independent_log2FC)
+ weak<-finite&(abs(d$log2FC)<threshold|abs(d$independent_log2FC)<threshold)
+ d$descriptive_effect_class<-ifelse(!d$independent_identity_match,"No exact feature-ID match",ifelse(!finite,"Non-estimable comparison",ifelse(weak,"Weak effect in either campaign",ifelse(d$directional_correspondence=="Same direction","Non-weak: same direction","Non-weak: different direction"))));d
+}
+fpq_roi_correspondence_summary <- function(d,threshold=log2(1.2)) {
+ d<-fpq_roi_correspondence_view(d,threshold);matched<-d$independent_identity_match;finite<-matched&is.finite(d$log2FC)&is.finite(d$independent_log2FC);n<-sum(finite);same<-sum(d$directional_correspondence[finite]=="Same direction");strong<-finite&abs(d$log2FC)>=threshold&abs(d$independent_log2FC)>=threshold
+ ratio<-function(a,b)if(b)sprintf("%d/%d (%.2f%%)",a,b,100*a/b)else sprintf("%d/%d (not estimable)",a,b)
+ corval<-function(method)if(n>=2&&stats::sd(d$log2FC[finite])>0&&stats::sd(d$independent_log2FC[finite])>0)formatC(stats::cor(d$log2FC[finite],d$independent_log2FC[finite],method=method),digits=4,format="f")else"Not estimable"
+ data.frame(Metric=c("Features retained","Exact feature-ID matches","Finite matched comparisons","Directional agreement \u2014 all finite matched","Weak effect in either campaign","Directional agreement \u2014 both effects \u2265 log\u2082(1.2)","Matched non-estimable comparisons","Unmatched identities","Pearson r \u2014 all finite matched","Spearman \u03c1 \u2014 all finite matched","Descriptive threshold |log\u2082FC|"),Value=c(nrow(d),ratio(sum(matched),nrow(d)),ratio(n,sum(matched)),ratio(same,n),sum(d$descriptive_effect_class=="Weak effect in either campaign"),ratio(sum(d$directional_correspondence[strong]=="Same direction"),sum(strong)),sum(matched&!finite),sum(!matched),corval("pearson"),corval("spearman"),sprintf("log\u2082(1.2) = %.9f",threshold)),check.names=FALSE)
+}

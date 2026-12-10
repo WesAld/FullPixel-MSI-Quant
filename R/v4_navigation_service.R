@@ -1,13 +1,13 @@
 # Centralized presentation routing for the MALDIPixelQuant V4 shell.
 
 fpq_v4_routes <- function() c(
-  "home", "project", "msi_samples", "mzmine", "dataset_configuration",
+  "home", "project", "msi_samples", "mzmine", "dataset_configuration", "spatial_roi",
   "validation", "workflow", "runs", "results_internal", "artifacts",
   "logs", "provenance", "scientific_validation_details", "about"
 )
 
 fpq_v4_standard_routes <- function() c(
-  "home", "project", "msi_samples", "mzmine", "dataset_configuration",
+  "home", "project", "msi_samples", "mzmine", "dataset_configuration", "spatial_roi",
   "validation", "workflow", "runs", "about"
 )
 

@@ -1,6 +1,6 @@
 # MALDIPixelQuant V2
 
-**Current public release: 2.0.2**<br>
+**Current public release: 2.1.0**<br>
 
 MALDIPixelQuant is a local R Shiny application for pixel-level quantitative
 analysis of full-pixel MALDI mass spectrometry imaging data. An aligned MZmine
@@ -163,7 +163,7 @@ evidence.
 
 ## Version history
 
-- **V2 / 2.0.2** — current public release: redesigned GUI, selectable
+- **V2 / 2.0.2** — previous public release: redesigned GUI, selectable
   normalization, optional jackknife robustness analysis, hardened validation and
   workflow handling, publication-ready exports, and validated result freeze/export.
 - **V1** — original public release series (`v1.0.0` through `v1.1.1`).
@@ -179,7 +179,7 @@ See [`CHANGELOG.md`](CHANGELOG.md) and
 Citation metadata are provided in [`CITATION.cff`](CITATION.cff). No software or
 manuscript DOI is currently declared. Cite the repository release as:
 
-> Alderden, W. (2026). *MALDIPixelQuant* (Version 2.0.2) [Computer software].
+> Alderden, W. (2026). *MALDIPixelQuant* (Version 2.1.0) [Computer software].
 > GitHub. https://github.com/WesAld/FullPixel-MSI-Quant
 
 ## Contributing, support, and license
@@ -191,3 +191,37 @@ and a new scientific-core version. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and
 
 MALDIPixelQuant is released under the MIT License. Copyright © 2026 Wessel
 Alderden.
+
+## Spatial ROI Quantification (2.1.0)
+
+The four-stage **Import data → Assign regions → Quantification → Results** module
+quantifies user-defined specimens in an original spatial acquisition. Import a
+saved Cardinal/MSI.EAGLE SSC model or a complete coordinate/cluster table, select
+specimen-associated clusters, place anchors and review four-neighbour connected
+components before approving regional membership. Specimen names and comparisons
+are user-defined; sensitivity definitions remain separate and explicitly labelled.
+
+Select either all annotated features or all imported MZmine features, including
+unnamed targets. This extracts previously registered targets, **not new feature
+detection**. The spatial module sums original centroids within ±10 ppm, retains
+the original full-spectrum TIC, and divides once. RAW and TIC regional means
+include valid zero pixels. All acquired coordinates remain in the export.
+
+This spatial extraction convention is distinct from the existing full-pixel
+nearest-centroid workflow and its normalization scaling; neither is silently
+substituted for the other. Pixels are not biological replicates.
+
+An optional independent quantitative reference supports exact feature-ID/mass
+correspondence and descriptive directional agreement. No reference is required
+for regional quantification. Excel exports contain live formulas, named tables,
+regional results, calculation data, original pixel assignments and settings;
+the Correspondence worksheet is included only with a confirmed reference.
+Assignment CSVs and matching JSON sidecars allow strict, checksummed replay.
+Portable CSV text is UTF-8, including non-Latin specimen names.
+
+See [Spatial ROI user guide](docs/SPATIAL_ROI.md) and
+[2.1.0 release notes](docs/RELEASE_2.1.0.md).
+
+## Acknowledgements
+
+FullPixel-MSI-Quant was developed by Wessel Alderden with assistance from OpenAI Codex during software implementation, testing, and documentation.

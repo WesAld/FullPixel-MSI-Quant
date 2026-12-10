@@ -44,9 +44,6 @@ test_that("folder picker discovers accessible local drives dynamically", {
     expected <- paste0(LETTERS, ":/")
     expected <- expected[dir.exists(expected)]
     expect_true(all(tolower(expected) %in% tolower(unname(roots))))
-    expect_true("c:/" %in% tolower(unname(roots)))
-    expect_true("d:/" %in% tolower(unname(roots)))
-    expect_true(dir.exists("D:/Master"))
   }
 })
 

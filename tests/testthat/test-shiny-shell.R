@@ -1,5 +1,5 @@
 test_that("Shiny application and navigation UIs construct successfully", {
-  app <- fpq_shiny_app(normalizePath("."))
+  app <- fpq_shiny_app(fpq_repo_root())
   expect_s3_class(app, "shiny.appobj")
   fragments <- c(
     as.character(fpq_home_ui("home")),

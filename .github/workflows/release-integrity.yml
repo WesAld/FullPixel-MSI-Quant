@@ -24,3 +24,31 @@ jobs:
 
       - name: Validate repository contracts
         run: python tools/validate_contracts.py
+
+      - name: Complete Python scientific regression tests
+        run: python -m unittest discover -s tests/python -p 'test_*.py' -v
+
+  r-scientific:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::pkgload
+            any::testthat
+          needs: check
+          dependencies: '"hard"'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Complete R scientific regression tests
+        shell: Rscript {0}
+        run: |
+          Sys.setenv(FULLPIXEL_MSI_QUANT_ROOT = normalizePath(".", winslash = "/"))
+          pkgload::load_all(".", quiet = TRUE)
+          testthat::test_dir("tests/testthat", reporter = "summary", stop_on_failure = TRUE)

@@ -1,7 +1,7 @@
 Package: FullPixelMSIQuant
 Type: Package
 Title: MALDIPixelQuant Full-Pixel MALDI-MSI Feature Quantification
-Version: 2.0.2
+Version: 2.1.0
 Authors@R: person(
     given = "Wessel",
     family = "Alderden",
@@ -21,7 +21,8 @@ BugReports: https://github.com/WesAld/FullPixel-MSI-Quant/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
-SystemRequirements: Python (>= 3.10), pandas (>= 2.0), openpyxl (>= 3.1)
+SystemRequirements: Python (>= 3.10), numpy (>= 1.23), pandas (>= 2.0),
+    openpyxl (>= 3.1), lxml (>= 4.9), psutil (>= 5.9)
 Imports:
     DT,
     digest,
@@ -32,7 +33,8 @@ Imports:
     processx,
     shiny,
     shinyFiles,
-    yaml
+    yaml,
+    zip
 Suggests:
     BiocManager,
     Cardinal,
