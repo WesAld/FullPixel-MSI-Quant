@@ -1,6 +1,6 @@
 test_that("V4 routing exposes stable parent and child destinations", {
   expect_identical(fpq_v4_routes(), c(
-    "home", "project", "msi_samples", "mzmine", "dataset_configuration",
+    "home", "project", "msi_samples", "mzmine", "dataset_configuration", "spatial_roi",
     "validation", "workflow", "runs", "results_internal", "artifacts",
     "logs", "provenance", "scientific_validation_details", "about"))
   expect_identical(fpq_v4_route_child("project_create"),
@@ -57,7 +57,7 @@ test_that("Home actions target Project Create and Open", {
     'input$open_project,\n      fpq_v4_navigate(session$rootScope(), "project_open")',
     fixed = TRUE)
   expect_match(source, "Welcome to MALDIPixelQuant", fixed = TRUE)
-  expect_match(source, "2.0.2", fixed = TRUE)
+  expect_match(source, "2.1.0", fixed = TRUE)
 })
 
 test_that("Home presents the approved scientific workflow summary", {
@@ -97,17 +97,12 @@ test_that("navigation visibility does not own or recreate project state", {
   expect_match(source, "state$advanced_mode", fixed = TRUE)
 })
 
-test_that("authoritative logo copy is byte-identical", {
-  source <- "C:/Branding/MALDI PixelQuant Laser Spectrum Logo.png"
-  copy <- file.path(fpq_repo_root(), "app", "www", "branding",
-                    "MALDI PixelQuant Laser Spectrum Logo.png")
-  web_copy <- file.path(fpq_repo_root(), "app", "www", "branding",
-                        "MALDI-PixelQuant-Laser-Spectrum-Logo.png")
-  skip_if_not(file.exists(source), "Authoritative local source logo unavailable")
-  expect_true(file.exists(copy))
-  expect_identical(unname(tools::md5sum(copy)), unname(tools::md5sum(source)))
-  expect_true(file.exists(web_copy))
-  expect_identical(unname(tools::md5sum(web_copy)), unname(tools::md5sum(source)))
+test_that("distributed logo copies retain their registered source digest", {
+  files <- file.path(fpq_repo_root(), "app", "www", "branding",
+    c("MALDI PixelQuant Laser Spectrum Logo.png", "MALDI-PixelQuant-Laser-Spectrum-Logo.png"))
+  expect_true(all(file.exists(files)))
+  expected <- "CA57600C1DED1F2E5873CB154E2003F79869BD5AB013840231517A984135C340"
+  for (f in files) expect_identical(fpq_hash_file(f), expected)
 })
 
 test_that("V4 migrated pages retain the approved researcher-facing structure", {
@@ -189,8 +184,8 @@ test_that("visible runtime identity is MALDIPixelQuant V2", {
   source <- paste(readLines(file.path(fpq_repo_root(), "R", "v4_shell.R"),
     warn = FALSE), collapse = "\n")
   expect_match(source, 'tags$title("MALDIPixelQuant")', fixed = TRUE)
-  expect_match(source, "V2 / 2.0.2", fixed = TRUE)
+  expect_match(source, "V2 / 2.1.0", fixed = TRUE)
   expect_false(grepl("MALDIPixelQuant V4", source, fixed = TRUE))
   expect_identical(trimws(readLines(file.path(fpq_repo_root(), "VERSION"))),
-                   "2.0.2")
+                   "2.1.0")
 })

@@ -1,3 +1,18 @@
+## [2.1.0] - 2026-12-10
+
+- Add the integrated four-stage Spatial ROI Quantification workflow with SSC-guided
+  connected specimen regions, user-defined specimens and comparisons.
+- Support annotated or all registered MZmine targets, RAW/TIC regional summaries,
+  optional independent quantitative correspondence and separate sensitivity regions.
+- Export transparent Excel tables with live formulas and portable pixel assignments.
+- Preserve Unicode assignment metadata across Windows character locales using
+  explicit UTF-8 CSV serialization and parsing; reject malformed UTF-8.
+- Isolate optional import state so sensitivity/reference files do not invalidate
+  unchanged primary assignments; preserve the registered engine bytes on checkout.
+- Retain the existing full-pixel scientific core and all prior release history.
+
+
+
 # Changelog
 
 All notable changes to MALDIPixelQuant are documented here.
@@ -146,10 +161,12 @@ All notable changes to MALDIPixelQuant are documented here.
 - Release remains classified as a Technical Validation Candidate because an
   independent scientific reference oracle has not been established.
 
-[Unreleased]: https://github.com/WesAld/FullPixel-MSI-Quant/compare/v2.0.2...HEAD
+[Unreleased]: https://github.com/WesAld/FullPixel-MSI-Quant/compare/v2.1.0...HEAD
 [2.0.2]: https://github.com/WesAld/FullPixel-MSI-Quant/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/WesAld/FullPixel-MSI-Quant/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/WesAld/FullPixel-MSI-Quant/compare/v1.1.1...v2.0.0
 [1.1.1]: https://github.com/WesAld/FullPixel-MSI-Quant/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/WesAld/FullPixel-MSI-Quant/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/WesAld/FullPixel-MSI-Quant/releases/tag/v1.0.0
+
+[2.1.0]: https://github.com/WesAld/FullPixel-MSI-Quant/compare/v2.0.2...v2.1.0

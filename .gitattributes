@@ -13,3 +13,6 @@ RELEASE_SHA256SUMS.txt text eol=lf
 
 # Frozen scientific scripts are byte-registered. Never normalize line endings.
 validated-source/*.R -text
+
+# Registered regional centroid engine is byte-validated on every extraction.
+tools/spatial_roi_centroid_engine.py -text

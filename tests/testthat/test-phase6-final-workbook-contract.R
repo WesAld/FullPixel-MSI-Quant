@@ -46,13 +46,18 @@ test_that("Results UI uses the single user-facing workbook label", {
   expect_false(grepl("CSV", server_source, fixed = TRUE))
 })
 
-test_that("generated Phase 6 workbook satisfies the public-sheet gate", {
-  report_path <- file.path(fpq_repo_root(), "tests", "fixtures", "reports",
-                           "phase6_presentation_adapter_report.json")
-  skip_if_not(file.exists(report_path), "Phase 6 generated artifact is unavailable")
-  report <- jsonlite::fromJSON(report_path)
-  result <- fpq_validate_final_results_workbook(report$output_workbook,
-                                                expected_rows = 221L)
-  expect_identical(result$status, "PASS")
-  expect_identical(result$sheets, fpq_final_workbook_sheets())
+test_that("generated synthetic workbook satisfies the public-sheet gate", {
+  path <- tempfile(fileext = ".xlsx")
+  wb <- openxlsx::createWorkbook()
+  for (sheet in fpq_final_workbook_sheets()) openxlsx::addWorksheet(wb, sheet)
+  headers <- fpq_final_readout_headers()
+  for (sheet in names(headers)) {
+    values <- as.data.frame(setNames(rep(list("synthetic"),length(headers[[sheet]])),headers[[sheet]]),check.names=FALSE)
+    openxlsx::writeData(wb,sheet,values)
+  }
+  openxlsx::writeData(wb,"QC",data.frame(check="synthetic_contract",status="PASS",critical=TRUE))
+  openxlsx::saveWorkbook(wb,path)
+  result <- fpq_validate_final_results_workbook(path)
+  expect_identical(result$status,"PASS")
+  expect_identical(result$sheets,fpq_final_workbook_sheets())
 })

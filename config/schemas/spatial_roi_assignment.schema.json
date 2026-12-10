@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Spatial ROI approved assignment interchange 1.0.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "assignment_sha256",
+    "acquisition_map_sha256",
+    "configuration",
+    "pixels"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "assignment_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "acquisition_map_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "pixels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "acquisition_id",
+          "spectrum_index_0based",
+          "spectrum_id",
+          "x",
+          "y",
+          "z",
+          "cluster",
+          "ssc_model_id",
+          "component_id",
+          "experimental_region",
+          "assignment_status",
+          "inclusion_status"
+        ],
+        "properties": {
+          "assignment_status": {
+            "enum": [
+              "assigned",
+              "ambiguous",
+              "retained_qc",
+              "detached_or_unassigned",
+              "unselected_or_boundary"
+            ]
+          },
+          "region_id": {
+            "type": "string"
+          },
+          "specimen_name": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string"
+          },
+          "biological_specimen_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "description": "Runtime additionally validates coordinate uniqueness, exact original-map coverage, canonical digests and optional pixel-by-pixel configuration replay. Digests provide integrity, not a digital signature of user identity. Optional specimen metadata schema 1.0.0 separates stable region identifiers and immutable replay keys from editable names. Names are checked against the acquisition registry during GUI replay; visibility is display-only."
+}

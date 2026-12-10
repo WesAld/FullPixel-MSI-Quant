@@ -79,7 +79,7 @@ fpq_home_server <- function(id, state) {
                 fpq_v4_status_item("shield", "Validation", htmltools::HTML("&mdash;")),
                 fpq_v4_status_item("circle-play", "Active run", htmltools::HTML("&mdash;")),
                 fpq_v4_status_item("server", "Version",
-                  htmltools::tagList(htmltools::tags$span("App 2.0.2"),
+                  htmltools::tagList(htmltools::tags$span("App 2.1.0"),
                                      htmltools::tags$span(
                                        "Scientific core 1.0.0"))))),
             htmltools::tags$section(class = "fpq-v4-getting-started fpq-v4-surface",
@@ -196,6 +196,7 @@ fpq_v4_sidebar <- function() {
       fpq_v4_nav_item(identity, "validation", "Validation", "shield"),
       htmltools::tags$div(class = "fpq-v4-nav-heading", "ANALYSIS"),
       fpq_v4_nav_item(identity, "workflow", "Workflow", "diagram-project"),
+      fpq_v4_nav_item(identity, "spatial_roi", "Spatial ROI", "draw-polygon"),
       fpq_v4_nav_item(identity, "runs", "Run History", "clock-rotate-left"),
       shiny::uiOutput("v4_technical_navigation"),
       htmltools::tags$div(class = "fpq-v4-nav-heading", "OTHER"),
@@ -206,7 +207,7 @@ fpq_v4_sidebar <- function() {
         shiny::checkboxInput("advanced_mode", "Advanced Mode", FALSE)),
       htmltools::tags$div(class = "fpq-v4-version",
         htmltools::tags$strong("MALDIPixelQuant"),
-        htmltools::tags$span("V2 / 2.0.2"),
+        htmltools::tags$span("V2 / 2.1.0"),
         htmltools::tags$span("Scientific core 1.0.0")))
   )
 }
@@ -240,7 +241,9 @@ fpq_shiny_app <- function(repository_root = fpq_repo_root()) {
   registered <- shiny::resourcePaths()
   if ("branding" %in% names(registered)) shiny::removeResourcePath("branding")
   shiny::addResourcePath("branding", branding_root)
+  shiny::addResourcePath("spatial_roi_assets",file.path(repository_root,"app","www"))
   route_panels <- htmltools::tagList(
+    fpq_v4_route_panel("spatial_roi", fpq_spatial_roi_ui("spatial_roi")),
     fpq_v4_route_panel("home", fpq_home_ui("home")),
     fpq_v4_route_panel("project", fpq_project_ui("project")),
     fpq_v4_route_panel("msi_samples", fpq_sample_import_ui("sample_import")),
@@ -285,6 +288,7 @@ fpq_shiny_app <- function(repository_root = fpq_repo_root()) {
 
   server <- function(input, output, session) {
     state <- fpq_new_app_state(repository_root)
+    fpq_spatial_roi_server("spatial_roi", state, repository_root)
     shiny::observeEvent(input$advanced_mode,
       state$advanced_mode(isTRUE(input$advanced_mode)), ignoreInit = FALSE)
     output$v4_technical_navigation <- shiny::renderUI({
