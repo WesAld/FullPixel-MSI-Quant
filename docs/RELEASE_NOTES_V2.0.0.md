@@ -27,7 +27,7 @@ signals directly from centroided imzML/IBD spectra.
 
 - Raw, TIC/spectrum-sum, RMS, and Median GUI selection, persistence, execution,
   workbook generation, and export were validated end to end with external
-  Positive- and Negative-mode PVL MALDI-MSI datasets.
+  Positive- and Negative-mode MALDI-MSI datasets.
 - V2 spectrum-sum results were backward-compatible with V1 within the
   established numerical tolerance.
 - The release candidate passes the automated R and Python suites and frozen

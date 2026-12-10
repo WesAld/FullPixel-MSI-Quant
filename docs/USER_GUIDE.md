@@ -170,3 +170,10 @@ p-values or statistical-significance claims.
 - Do not edit files under `validated-source/`.
 - Do not interpret the software's technical-validation label as biological or
   clinical validation.
+
+
+## Analytical workflow overview
+
+![Full-pixel nearest-centroid and spatial ROI target-window summation pathways](images/MALDIPixelQuant_Workflow_Web.svg)
+
+See the [synthetic demonstration](DEMONSTRATION.md) for a reproducible example.

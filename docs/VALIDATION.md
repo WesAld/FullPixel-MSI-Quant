@@ -1,141 +1,61 @@
-# Validation Status
+# Validation and reproducibility
 
-## V2 GUI normalization validation
+## Version-specific evidence
 
-The `2.0.0` GUI completed the two-group Positive-plus-Negative workflow and
-final workbook export for all four selectable primary intensity strategies:
+The published **v2.1.0**, commit `74fb52111f2775415615031ff947857d802d60cc`, completed the following release checks on 10 December 2026. These are historical release results, not live test counters.
 
-| GUI strategy | Internal value | Primary sheet | All-features sheet |
-|---|---|---|---|
-| Raw / no normalization | `raw` | `Primary_RAW_Intensity` | `All_Features_RAW` |
-| TIC / spectrum-sum | `spectrum_sum` | `TIC_normalized_intensity` | `All_Features_TIC_Normalized` |
-| RMS | `rms` | `Primary_RMS_Intensity` | `All_Features_RMS` |
-| Median | `median` | `Primary_MEDIAN_Intensity` | `All_Features_MEDIAN` |
+| Validation component | v2.1.0 release result |
+|---|---|
+| Python regression tests | 59 passed |
+| Cross-locale encoding cases | 63 passed |
+| Hosted CI jobs across four release-related workflow runs | 8/8 passed |
+| Complete R scientific suite | Passed without failures or skips |
 
-Each final workbook retained 3,802 features and passed source-row retention,
-overall, local, detection, and two-group replicate-mapping audits. Numerical
-audit differences were approximately `1e-14` to `1e-15`, below the established
-`1e-10` tolerance. GUI selection persistence and reload were also verified.
+See the [public Actions history](https://github.com/WesAld/FullPixel-MSI-Quant/actions/workflows/release-integrity.yml) and [merged v2.1.0 pull request](https://github.com/WesAld/FullPixel-MSI-Quant/pull/2). Each CI workflow has Python/repository-integrity and Windows R-scientific jobs. The eight-job total covers four workflow runs; it is not eight distinct job definitions.
 
-These results validate method routing and implementation behavior. They do not
-establish RMS or Median as scientifically superior to spectrum-sum. The primary
-manuscript method remains TIC/spectrum-sum, RMS is used for robustness, and
-Median is an additional sensitivity analysis. The outputs retain the
-**Technical Validation Candidate** classification.
+Release workflow records: [integration push](https://github.com/WesAld/FullPixel-MSI-Quant/actions/runs/48555720762), [pull request](https://github.com/WesAld/FullPixel-MSI-Quant/actions/runs/48555850797), [main branch](https://github.com/WesAld/FullPixel-MSI-Quant/actions/runs/48556730695), [tag](https://github.com/WesAld/FullPixel-MSI-Quant/actions/runs/48557703938).
 
-## Classification
+## What the checks cover
 
-MALDIPixelQuant 2.0.0 is released as a **Technical Validation Candidate**.
+- Original centroid extraction, target-window boundaries, invalid spectra and full-spectrum TIC preservation.
+- Full-pixel normalization routing, regional aggregation including valid zeros, explicit non-estimable effects and matched-pair jackknife calculations.
+- Exact molecular feature identity, retention of unnamed targets and annotated/all-imported shared-target equivalence.
+- Coordinate membership, connected components, assignment conflicts, checksum integrity and exact configuration replay.
+- UTF-8 specimen metadata and strict rejection of invalid encoding across Windows character locales.
+- Excel table formulas, numerical caches, numerical-range safeguards and source-result reconciliation.
+- Frozen scientific-core hashes, repository contracts and distribution hygiene.
 
-This means the tested workflows completed end to end with structural,
-numerical, preservation, workbook, and provenance checks. It does not mean the
-software has been independently scientifically validated against a separate
-software pipeline, certified reference material, or external reference oracle.
+These regression checks establish tested software behavior. Dataset-specific numerical checks apply only to their tested acquisitions and configurations. Neither demonstrates biological validity, molecular identity, clinical suitability or equivalence between independently acquired experiments.
 
-## Completed workflow tests
+## Reproduce the checks
 
-### Quantify samples only
+From the source root, install the documented dependencies and make Python and Rscript available on PATH:
 
-External PVL Positive-mode test project:
+```powershell
+$env:PYTHONDONTWRITEBYTECODE = '1'
+python -B tools/verify_release.py
+python -B tools/validate_contracts.py
+python -B tools/validate_generalization.py
+python -B -m unittest discover -s tests/python -p 'test_*.py' -v
+Rscript tools/verify_scientific_core.R
+$env:FULLPIXEL_MSI_QUANT_ROOT = (Get-Location).Path
+Rscript -e 'pkgload::load_all(".", quiet=TRUE); testthat::test_dir("tests/testthat", reporter="summary", stop_on_failure=TRUE)'
+```
 
-- 6 individual samples;
-- 2,558 features;
-- correct five-sheet workbook;
-- individual sample columns retained;
-- no group statistics or fold-change columns;
-- QC and formula checks passed.
+Cross-locale serialization/replay cases are included in `tests/testthat/test-spatial-roi-encoding.R`; the complete R suite runs them. Existing tests must not be weakened to accommodate documentation or examples. Python bytecode should remain outside the distributable source tree.
 
-### Compare two groups
+## Reproducible demonstration
 
-External PVL Positive and Negative test project:
+The [demonstration](DEMONSTRATION.md) creates synthetic original spectra outside the repository. Its expected values are computed from the generating model, then checked against the unchanged extraction and aggregation services. It is an executable example, not independent biological validation or an external cross-software oracle.
 
-- 3 reference and 3 comparison replicates;
-- 3,802 total features;
-- 428 annotated and 3,374 unannotated features;
-- available MZmine scores retained;
-- correct six-sheet workbook;
-- all feature rows retained in the generic comparison data sheets;
-- group means, fold change, and log2 fold change retained;
-- QC and formula checks passed.
+## Scientific integrity and environment
 
-### Compare multiple groups
+The four files in `validated-source/` remain byte-identical to their registered SHA-256 values in `config/scientific_core_manifest.yml`. The Spatial ROI reference engine also has a separately enforced registered identity. Historical analyses retain their recorded implementation and environment; the stable v2.1.0 citation must not replace a historical execution citation.
 
-External PVL Positive-mode software test:
+The principal release environment used Windows 11 x64, R 4.6.0 UCRT, Cardinal 3.14.0, data.table 1.18.4, stringr 1.6.0, matrixStats 1.5.0, openxlsx 4.2.8.1 and Shiny 1.14.0. Dependency ranges and current package availability can affect fresh installations; this is not a fully locked historical environment. Linux Python CI does not establish support for the complete application outside Windows.
 
-- 3 configured conditions;
-- 6 individual samples;
-- 2 reference-versus-treatment comparisons;
-- 2,558 total features in the all-features sheet;
-- 338 annotation-focused rows;
-- all individual sample columns and both comparisons retained;
-- correct six-sheet workbook;
-- QC and formula checks passed.
+Full-pixel nearest-centroid extraction and Spatial ROI centroid summation are different methods. Their TIC scaling also differs. Sensitivity, correspondence and directional stability are descriptive; pixels are not biological replicates. No clinical or diagnostic validation is claimed.
 
-The third group in this software test deliberately combined samples from
-different original biological conditions. It validated software behavior only
-and must not be biologically interpreted.
+## Checksum scope
 
-## Frozen scientific-core integrity
-
-Registered SHA-256 values:
-
-- Script 01:
-  `D846E8BB354B3BED88A321B8D61FE0BE2F5FE42943C3365F12AAFD6C47F96CB0`
-- Script 03:
-  `3D3E2E7A6E81972FE8F6EA4D54F5BCD52F47D1B66C62E35F8E1CFF00ABB60A97`
-- Script 04:
-  `1150E5F10565B7C25784A9DD875380ACC748C95A8D5BE7B0431C1C5767C587D1`
-- Script 07:
-  `94055F3210D95D6AF0EA35D246D9F234A24FF429496E179DA91EE58A1FBBB0A0`
-
-The release package preserves these files byte-for-byte. `.gitattributes`
-disables text normalization for the frozen R files.
-
-## Validated environment
-
-The principal validation environment was:
-
-- Windows 11 x64;
-- R 4.6.0 UCRT;
-- Cardinal 3.14.0;
-- data.table 1.18.4;
-- stringr 1.6.0;
-- matrixStats 1.5.0;
-- openxlsx 4.2.8.1;
-- Shiny 1.14.0.
-
-Python adapters require pandas and openpyxl. The release uses version ranges
-rather than claiming one fully locked clean-room environment.
-
-## Configurable mass-tolerance status
-
-The validated v1.0.0 extraction default remains the larger of 10 ppm and
-0.002 Da. A custom strict combined control is available for technical
-evaluation. It accepts both ppm and absolute Da half-window values and uses the
-smaller result for each target m/z. Custom strict runs are explicitly
-classified as Technical Validation Candidates and require dataset-specific
-review. The frozen scientific source hashes are unchanged; the strict rule is
-applied only to the generated execution copy.
-
-## Remaining limitations
-
-- No independent cross-software quantitative oracle.
-- No clinical or diagnostic validation.
-- No confirmed molecular identities without orthogonal evidence.
-- Other operating systems are not part of the primary validation claim.
-- A fresh combined Positive-plus-Negative multi-group run is additional
-  robustness testing rather than part of the completed v1 test set.
-- Large raw MSI data and private project outputs are not distributed with the
-  repository.
-
-## Appropriate claims
-
-Appropriate:
-
-> MALDIPixelQuant 2.0.0 passed technical workflow validation using PVL
-> MALDI-MSI test datasets.
-
-Not appropriate:
-
-> FullPixel MSI Quant is universally scientifically validated or approved for
-> diagnostic use.
+`RELEASE_SHA256SUMS.txt` remains the immutable v2.1.0 release record. It describes the tagged release tree, not later documentation changes. Review snapshots use separately named local checksum inventories; no release manifest is regenerated or presented as a checksum of the evolving branch.

@@ -12,12 +12,11 @@ original source/configuration; the software cannot infer lost characters.
 
 The original full-pixel workflow retains its registered nearest-centroid logic.
 Regional extraction sums centroids; the methods must not be described as identical.
-No experimental datasets, unpublished manuscripts or real-data validation artifacts
-are distributed. Tests generate synthetic fixtures. Cardinal is needed for saved
+Tests generate synthetic fixtures. Cardinal is needed for saved
 SSC model imports; compatible coordinate CSV/XLSX imports do not require it.
 
-The historical publication execution version remains v4.0.0-dev at its recorded
-execution commit; this new release must not be retrospectively cited as its source.
+Earlier scientific analyses retain their recorded execution version and commit;
+v2.1.0 must not be retrospectively cited as their implementation.
 
-The software release does not confer scientific approval on saved or imported
-regional definitions. Scientific acceptance remains a separate decision.
+Imported regional definitions require dataset-specific scientific review.
+Successful software execution does not establish specimen identity or biological validity.

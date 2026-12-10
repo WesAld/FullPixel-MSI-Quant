@@ -1,0 +1,13 @@
+# Execute only generated synthetic original spectra through existing application services.
+args<-commandArgs(TRUE);root<-normalizePath(args[1],winslash='/');out<-normalizePath(args[2],winslash='/');Sys.setenv(FULLPIXEL_MSI_QUANT_ROOT=root);pkgload::load_all(root,quiet=TRUE)
+project<-fpq_create_project(file.path(out,'Full_Pixel_Project'),'prj-synthetic-demonstration','Synthetic demonstration',project_preferences=list(analysis_type='compare_two_groups',selected_ion_mode='BOTH',pixel_size_um=25,expected_coordinate_count=16,pixel_geometry_policy='strict_predefined',exposure_label='Synthetic'))
+rows<-read.csv(file.path(out,'Sample_Manifest.csv'));config<-list(schema_version='1.0.0',dataset_id='dset-synthetic-demo',analysis_type='compare_two_groups',ion_mode='BOTH',exposure_label='Synthetic',primary_normalization_method='spectrum_sum',mass_tolerance=fpq_default_mass_tolerance(),conditions=list(list(condition_id='Control',condition_label='Control',analytical_role='reference',is_reference=TRUE,display_order=1L),list(condition_id='Exposed',condition_label='Exposed',analytical_role='comparison',is_reference=FALSE,display_order=2L)),comparisons=list(list(comparison_id='Exposed_vs_Control',comparison_label='Exposed versus Control',reference_condition_id='Control',comparison_condition_id='Exposed',enabled=TRUE,display_order=1L)))
+config$samples<-lapply(seq_len(nrow(rows)),function(i)list(sample_id=rows$sample_id[i],sample_label=rows$sample_id[i],display_label=rows$sample_id[i],biological_sample=paste(rows$condition[i],rows$replicate[i],sep='_'),condition_id=rows$condition[i],replicate_id=rows$replicate[i],inclusion_status='included',ion_mode=rows$ion_mode[i],imzml_path=file.path(out,rows$imzml[i]),ibd_path=file.path(out,rows$ibd[i])))
+config$mzmine_registrations<-setNames(lapply(c('POS','NEG'),function(mode)fpq_confirm_mzmine_mapping(fpq_inspect_mzmine_csv(file.path(out,mode,'MZmine_Aligned.csv')))),c('POS','NEG'))
+config$expected_coordinate_count<-16L;config$pixel_size_um<-25;config<-fpq_set_jackknife_enabled(config,TRUE);fpq_persist_msi_configuration(project,config)
+cat('Project created and registered using application services\n')
+for(method in c('spectrum_sum','raw','rms','median')){
+ config$primary_normalization_method<-method;fpq_persist_msi_configuration(project,config)
+ prep<-fpq_prepare_full_workflow(project,config,list(readiness='ready_with_warning',profile=list(scientific_status=list(overall='technical_validation_candidate'))),hash_raw_inputs=TRUE)
+ cat('Executing',method,prep$record$workflow_id,'\n');fpq_execute_full_workflow(project,prep$record$workflow_id,root)
+}
